@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人工智能应用 · 学习笔记 | 樊智勇</title>
+<meta name="description" content="《人工智能应用》课程学习笔记：机器学习基础、深度学习、视觉任务、大模型与提示工程、农业智能应用、文献检索与核验。">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16181d; --ink-2:#4a4f5a; --ink-3:#767d8a;
+  --line:#e2e5ea; --line-2:#eef0f3;
+  --brand:#1f6feb; --brand-2:#0b4fbf; --brand-soft:#e8f0ff;
+  --green:#1a7f5a; --green-soft:#e6f5ef;
+  --amber:#9a6b00; --amber-soft:#fdf3dc;
+  --red:#b3261e; --red-soft:#fbeae8;
+  --code-bg:#f2f4f7; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  --radius:14px; --maxw:820px;
+}
+html[data-theme="dark"]{
+  --bg:#0e1116; --panel:#151a21; --ink:#e8ebf0; --ink-2:#aeb6c2; --ink-3:#8b94a3;
+  --line:#252c36; --line-2:#1d232c;
+  --brand:#5c9bff; --brand-2:#8ab6ff; --brand-soft:#16243c;
+  --green:#4dc79a; --green-soft:#12271f;
+  --amber:#e0b355; --amber-soft:#2a2113;
+  --red:#ff7b72; --red-soft:#2d1715;
+  --code-bg:#1b222c; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:16px; line-height:1.75; letter-spacing:.01em;
+}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.9em; background:var(--code-bg); padding:.12em .38em; border-radius:5px}
+pre{background:var(--code-bg); padding:14px 16px; border-radius:10px; overflow:auto; font-size:13.5px; line-height:1.6}
+pre code{background:none; padding:0}
+
+/* progress */
+#progress{position:fixed; top:0; left:0; height:3px; width:0; background:linear-gradient(90deg,var(--brand),#38d39f); z-index:60; transition:width .1s linear}
+
+/* header */
+header{
+  position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid var(--line);
+}
+.hd-inner{max-width:1180px; margin:0 auto; padding:10px 22px; display:flex; align-items:center; gap:16px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.logo{width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,var(--brand),#38d39f); display:grid; place-items:center; color:#fff; font-weight:700; font-size:14px; flex:0 0 auto}
+.brand b{font-size:15px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.brand small{display:block; font-size:11.5px; color:var(--ink-3); font-weight:400; line-height:1.2}
+.hd-tools{margin-left:auto; display:flex; align-items:center; gap:8px}
+.search-wrap{position:relative}
+#search{
+  width:210px; padding:7px 11px 7px 30px; border:1px solid var(--line); border-radius:9px;
+  background:var(--bg); color:var(--ink); font-size:13.5px; outline:none; transition:.15s;
+}
+#search:focus{border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); width:240px}
+.search-wrap svg{position:absolute; left:9px; top:50%; transform:translateY(-50%); width:14px; height:14px; stroke:var(--ink-3)}
+.icon-btn{
+  width:34px; height:34px; border:1px solid var(--line); background:var(--panel); color:var(--ink-2);
+  border-radius:9px; cursor:pointer; display:grid; place-items:center; transition:.15s;
+}
+.icon-btn:hover{border-color:var(--brand); color:var(--brand)}
+#navToggle{display:none}
+
+/* layout */
+.wrap{max-width:1180px; margin:0 auto; padding:26px 22px 60px; display:grid; grid-template-columns:236px minmax(0,1fr); gap:34px}
+aside{position:sticky; top:66px; align-self:start; max-height:calc(100vh - 90px); overflow:auto; padding-right:4px}
+aside::-webkit-scrollbar{width:6px}
+aside::-webkit-scrollbar-thumb{background:var(--line); border-radius:3px}
+.toc-title{font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); margin:4px 0 10px 10px; font-weight:600}
+.toc a{
+  display:flex; gap:9px; align-items:baseline; padding:6px 10px; border-radius:8px; color:var(--ink-2);
+  font-size:13.5px; line-height:1.45; border-left:2px solid transparent; text-decoration:none;
+}
+.toc a:hover{background:var(--line-2); color:var(--ink); text-decoration:none}
+.toc a.active{background:var(--brand-soft); color:var(--brand-2); border-left-color:var(--brand); font-weight:600}
+.toc a .n{font-size:11px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.toc a.active .n{color:var(--brand)}
+.toc-meta{margin-top:18px; padding:12px 10px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-3); line-height:1.7}
+
+main{min-width:0}
+.hero{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 28px; margin-bottom:22px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.hero::after{content:""; position:absolute; right:-60px; top:-60px; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle,var(--brand-soft),transparent 70%)}
+.hero h1{margin:0 0 8px; font-size:26px; line-height:1.35; letter-spacing:-.01em}
+.hero p{margin:0; color:var(--ink-2); font-size:14.5px; max-width:60ch}
+.tags{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px}
+.tag{font-size:12px; padding:3px 9px; border-radius:99px; background:var(--brand-soft); color:var(--brand-2); border:1px solid transparent}
+.tag.g{background:var(--green-soft); color:var(--green)}
+.tag.a{background:var(--amber-soft); color:var(--amber)}
+
+section.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 28px 30px; margin-bottom:20px; box-shadow:var(--shadow); scroll-margin-top:74px;
+}
+section.card > h2{
+  margin:0 0 4px; font-size:20px; letter-spacing:-.01em; display:flex; align-items:center; gap:10px;
+}
+section.card > h2 .idx{
+  font-size:12px; font-weight:700; color:var(--brand); background:var(--brand-soft);
+  width:26px; height:26px; border-radius:8px; display:grid; place-items:center; flex:0 0 auto;
+}
+.sub{color:var(--ink-3); font-size:13px; margin:0 0 18px 36px}
+h3{font-size:15.5px; margin:26px 0 8px; padding-top:2px}
+h3:first-of-type{margin-top:14px}
+p{margin:10px 0; color:var(--ink-2)}
+ul,ol{margin:10px 0; padding-left:22px; color:var(--ink-2)}
+li{margin:5px 0}
+li::marker{color:var(--ink-3)}
+strong{color:var(--ink); font-weight:650}
+
+.callout{
+  border-left:3px solid var(--brand); background:var(--brand-soft); padding:12px 16px;
+  border-radius:0 10px 10px 0; margin:16px 0; font-size:14.5px; color:var(--ink);
+}
+.callout.warn{border-left-color:var(--amber); background:var(--amber-soft)}
+.callout.ok{border-left-color:var(--green); background:var(--green-soft)}
+.callout b{font-weight:700}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0}
+.mini{border:1px solid var(--line); border-radius:10px; padding:13px 15px; background:var(--bg)}
+.mini h4{margin:0 0 5px; font-size:13.5px; color:var(--ink)}
+.mini p{margin:0; font-size:13px; line-height:1.6}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--line-2); color:var(--ink); font-weight:600; font-size:12.5px; letter-spacing:.02em}
+td{color:var(--ink-2)}
+tbody tr:hover td{background:color-mix(in srgb,var(--brand-soft) 45%, transparent)}
+.tbl-scroll{overflow-x:auto}
+
+.formula{background:var(--code-bg); border-radius:10px; padding:12px 16px; margin:14px 0; font-family:"SFMono-Regular",Consolas,monospace; font-size:13.5px; color:var(--ink); overflow-x:auto}
+
+.kbd{font-size:11.5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; background:var(--panel); color:var(--ink-2)}
+
+.check{list-style:none; padding:0; margin:14px 0}
+.check li{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:8px; font-size:14px}
+.check li:hover{background:var(--line-2)}
+.check input{margin-top:5px; accent-color:var(--brand); width:15px; height:15px; flex:0 0 auto}
+.check li.done span{color:var(--ink-3); text-decoration:line-through}
+
+footer{max-width:1180px; margin:0 auto; padding:0 22px 50px; color:var(--ink-3); font-size:12.5px}
+footer .line{height:1px; background:var(--line); margin-bottom:16px}
+.hidden{display:none !important}
+mark{background:#ffe58a; color:#3a2c00; border-radius:3px; padding:0 2px}
+html[data-theme="dark"] mark{background:#6b5a1e; color:#ffe9a8}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr; gap:16px; padding:16px 14px 40px}
+  aside{position:fixed; inset:56px 0 auto 0; background:var(--panel); border-bottom:1px solid var(--line); max-height:70vh; padding:12px 16px; display:none; z-index:45; box-shadow:var(--shadow)}
+  aside.open{display:block}
+  #navToggle{display:grid}
+  .hd-inner{padding:9px 14px; gap:10px}
+  .brand small{display:none}
+  #search{width:130px}
+  #search:focus{width:150px}
+  section.card{padding:20px 18px 24px}
+  .hero{padding:20px}
+  .hero h1{font-size:21px}
+  .grid2{grid-template-columns:1fr}
+  .sub{margin-left:0}
+}
+@media print{
+  header,aside,#progress,.hd-tools{display:none}
+  .wrap{display:block; max-width:none; padding:0}
+  section.card{box-shadow:none; border:none; page-break-inside:avoid}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header>
+  <div class="hd-inner">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <b>人工智能应用 · 学习笔记</b>
+        <small>樊智勇 · 华中农业大学 2026 秋</small>
+      </div>
+    </div>
+    <div class="hd-tools">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="搜索知识点…" autocomplete="off" aria-label="搜索笔记内容">
+      </div>
+      <button class="icon-btn" id="themeBtn" title="切换深色 / 浅色" aria-label="切换主题">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="navToggle" title="目录" aria-label="打开目录">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside id="sidebar">
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#map"><span class="n">01</span><span>课程知识地图</span></a>
+      <a href="#ml"><span class="n">02</span><span>机器学习基础</span></a>
+      <a href="#dl"><span class="n">03</span><span>深度学习与 CNN</span></a>
+      <a href="#cv"><span class="n">04</span><span>视觉任务与评价指标</span></a>
+      <a href="#llm"><span class="n">05</span><span>大模型与提示工程</span></a>
+      <a href="#agri"><span class="n">06</span><span>农业智能应用</span></a>
+      <a href="#research"><span class="n">07</span><span>文献检索与核验</span></a>
+      <a href="#glossary"><span class="n">08</span><span>术语速查</span></a>
+      <a href="#checklist"><span class="n">09</span><span>学习自查清单</span></a>
+    </nav>
+    <div class="toc-meta">
+      《人工智能应用》<br>
+      持续更新 · 最近 2026-12<br>
+      快捷键 <span class="kbd">/</span> 聚焦搜索
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>把课程方法落到垄间：一份可以按图索骥的学习笔记</h1>
+      <p>按「感知 → 表示 → 学习 → 评价」重排课程知识，每一节都回答三个问题：它是什么、为什么有效、放到我的无人车课题里怎么用。</p>
+      <div class="tags">
+        <span class="tag">机器学习</span>
+        <span class="tag">深度学习</span>
+        <span class="tag g">计算机视觉</span>
+        <span class="tag g">大模型</span>
+        <span class="tag a">农业应用</span>
+        <span class="tag a">文献核验</span>
+      </div>
+    </div>
+
+    <!-- ===== 01 知识地图 ===== -->
+    <section class="card" id="map">
+      <h2><span class="idx">01</span>课程知识地图</h2>
+      <p class="sub">先建骨架，再填细节；否则知识点只是散落的术语。</p>
+
+      <div class="callout"><b>一句话主线：</b>人工智能解决的是「用数据把输入映射到输出」的问题——模型是映射，学习是找参数，评价是判断映射靠不靠得住。</div>
+
+      <h3>三层结构</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>层</th><th>要回答</th><th>本课程对应</th></tr></thead>
+        <tbody>
+          <tr><td><strong>概念层</strong></td><td>这是什么、边界在哪</td><td>AI / ML / DL 的关系，监督与无监督，判别式与生成式</td></tr>
+          <tr><td><strong>方法层</strong></td><td>怎么做、为什么有效</td><td>回归与分类、CNN、Transformer、目标检测与分割</td></tr>
+          <tr><td><strong>评价层</strong></td><td>好不好、可信吗</td><td>准确率 / 召回 / F1 / mAP / mIoU / 延迟与算力</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>我的学习路径</h3>
+      <ol>
+        <li><strong>先跑通再深挖</strong>：每一个模型先在公开数据集上跑一遍，看到 loss 下降和指标变化，再回去看公式。</li>
+        <li><strong>指标先行</strong>：动手前先写清楚「什么算成功」，否则调参没有方向。</li>
+        <li><strong>回到课题</strong>：每学一个方法，问一次「能不能用在垄间视觉导航上，代价是什么」。</li>
+      </ol>
+
+      <div class="callout warn"><b>易混点：</b>AI ⊃ 机器学习 ⊃ 深度学习。深度学习不是「更高级的机器学习」，而是用多层可微函数拟合映射的一类方法；数据量小、可解释性要求高时，传统方法仍然更划算。</div>
+    </section>
+
+    <!-- ===== 02 机器学习基础 ===== -->
+    <section class="card" id="ml">
+      <h2><span class="idx">02</span>机器学习基础</h2>
+      <p class="sub">所有模型都在做同一件事：最小化期望风险。差别只在假设空间和优化方式。</p>
+
+      <h3>三种学习范式</h3>
+      <div class="grid2">
+        <div class="mini"><h4>监督学习</h4><p>有标签 <code>(x, y)</code>，学 <code>f: X→Y</code>。分类、回归、检测、分割都属于这一类。</p></div>
+        <div class="mini"><h4>无监督学习</h4><p>只有 <code>x</code>，找结构：聚类、降维、异常检测。标注成本高时的第一选择。</p></div>
+        <div class="mini"><h4>强化学习</h4><p>与环境交互，用奖励塑造策略。适合序贯决策，如路径规划、控制。</p></div>
+        <div class="mini"><h4>自监督（补充）</h4><p>从数据本身造标签，是大模型预训练的核心范式。</p></div>
+      </div>
+
+      <h3>数据划分与泄漏</h3>
+      <ul>
+        <li>训练集学参数，验证集选超参，测试集只在最后用一次。</li>
+        <li><strong>数据泄漏</strong>是最常见也最致命的错误：同一场景的相邻帧被分到训练和测试两侧，指标虚高。</li>
+        <li>时序 / 场景数据要按<strong>组</strong>划分（同一地块、同一天、同一植株只出现在一侧）。</li>
+      </ul>
+
+      <h3>过拟合与正则化</h3>
+      <p>过拟合 = 训练误差低、泛化误差高。四条常规手段：</p>
+      <ol>
+        <li><strong>更多数据 / 数据增强</strong>：最有效，优先做。</li>
+        <li><strong>正则化</strong>：L2 抑制权重大小，L1 促稀疏。</li>
+        <li><strong>早停</strong>：验证集指标不再提升就停。</li>
+        <li><strong>简化模型</strong>：降容量、加 Dropout、减层数。</li>
+      </ol>
+
+      <div class="formula">偏差-方差分解：E[(y - f̂)²] = 偏差² + 方差 + 不可约噪声</div>
+
+      <h3>评价指标</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>任务</th><th>指标</th><th>什么时候看它</th></tr></thead>
+        <tbody>
+          <tr><td>分类</td><td>准确率 / 精确率 P / 召回率 R / F1</td><td>类别不平衡时别只看准确率</td></tr>
+          <tr><td>分类</td><td>ROC-AUC / PR-AUC</td><td>排序能力；正样本极少时用 PR-AUC</td></tr>
+          <tr><td>回归</td><td>MAE / RMSE / R²</td><td>MAE 抗异常值，RMSE 惩罚大误差</td></tr>
+          <tr><td>检测</td><td>mAP@0.5 / mAP@0.5:0.95</td><td>同时看定位与分类质量</td></tr>
+          <tr><td>分割</td><td>mIoU / 像素准确率</td><td>类别不均衡时 mIoU 更诚实</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="formula">P = TP/(TP+FP)&nbsp;&nbsp;&nbsp;R = TP/(TP+FN)&nbsp;&nbsp;&nbsp;F1 = 2PR/(P+R)</div>
+
+      <div class="callout ok"><b>我的踩坑：</b>第一次做杂草识别时，准确率 96% 看着很好，但杂草类召回只有 61%——模型把杂草判成了玉米。改成按类别看召回并加权采样后，才真正可用。</div>
+    </section>
+
+    <!-- ===== 03 深度学习 ===== -->
+    <section class="card" id="dl">
+      <h2><span class="idx">03</span>深度学习与 CNN</h2>
+      <p class="sub">深度学习的本质：用可微的复合函数替代手工特征，让梯度自己去找表示。</p>
+
+      <h3>最小训练闭环</h3>
+      <ol>
+        <li>前向：输入 → 线性变换 + 非线性激活 → 输出。</li>
+        <li>损失：度量输出与标签的差距（交叉熵 / MSE）。</li>
+        <li>反向：链式法则求每个参数的梯度。</li>
+        <li>更新：<code>θ ← θ - η·∇L</code>，η 是学习率。</li>
+      </ol>
+      <div class="callout"><b>学习率是第一超参。</b>太大震荡不收敛，太小训练慢还可能卡在平坦区。先用 1e-3 试，再用 warmup + 余弦退火。</div>
+
+      <h3>卷积为什么有效</h3>
+      <ul>
+        <li><strong>局部连接</strong>：图像的相关性在邻域内，不需要全连接。</li>
+        <li><strong>权值共享</strong>：同一个卷积核滑过整幅图，参数量骤降且带来平移等变性。</li>
+        <li><strong>层次性</strong>：浅层学边缘纹理，深层学部件与语义。</li>
+      </ul>
+
+      <div class="formula">输出尺寸 = ⌊(H − k + 2p) / s⌋ + 1</div>
+
+      <h3>骨干网络演化</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>网络</th><th>关键贡献</th><th>对我的用处</th></tr></thead>
+        <tbody>
+          <tr><td>AlexNet</td><td>ReLU + Dropout + GPU 训练</td><td>理解深度网络为何突然可行</td></tr>
+          <tr><td>VGG</td><td>3×3 小卷积堆叠</td><td>感受野计算的经典样例</td></tr>
+          <tr><td>ResNet</td><td>残差连接解决退化</td><td>目前最稳的通用骨干</td></tr>
+          <tr><td>MobileNet</td><td>深度可分离卷积</td><td>边缘设备首选，参数少</td></tr>
+          <tr><td>ViT</td><td>把图像切 patch 做自注意力</td><td>大数据下更强，小数据不如 CNN</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>迁移学习：小样本的正确姿势</h3>
+      <ol>
+        <li>加载 ImageNet 预训练权重。</li>
+        <li>冻结骨干，只训头部，先把 loss 降下来。</li>
+        <li>解冻后半段，用小学习率（1e-4 量级）微调。</li>
+        <li>数据极少时，冻结全部只训分类头，配合强增强。</li>
+      </ol>
+      <div class="callout warn"><b>注意：</b>冻结和解冻混用时，BN 层的 running stats 会漂移。小 batch 建议换成 GroupNorm 或直接冻结 BN。</div>
+    </section>
+
+    <!-- ===== 04 视觉任务 ===== -->
+    <section class="card" id="cv">
+      <h2><span class="idx">04</span>视觉任务与评价指标</h2>
+      <p class="sub">分类回答「是什么」，检测回答「在哪、是什么」，分割回答「每个像素是什么」。</p>
+
+      <h3>三大任务的差别</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>任务</th><th>输出</th><th>典型模型</th><th>主指标</th></tr></thead>
+        <tbody>
+          <tr><td>图像分类</td><td>一个类别</td><td>ResNet、ViT</td><td>Top-1 / Top-5 准确率</td></tr>
+          <tr><td>目标检测</td><td>框 + 类别 + 置信度</td><td>YOLO 系列、Faster R-CNN</td><td>mAP</td></tr>
+          <tr><td>语义分割</td><td>逐像素类别</td><td>U-Net、DeepLab、SegFormer</td><td>mIoU</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>YOLO 的关键设计</h3>
+      <ul>
+        <li><strong>单阶段</strong>：一次前向直接出框，速度换精度，适合实时场景。</li>
+        <li><strong>Anchor-free 化</strong>：从 anchor 聚类走向直接回归中心点与宽高，减少超参。</li>
+        <li><strong>标签分配</strong>：TaskAlignedAssigner 按分类与定位的一致性挑正样本，是精度提升的关键。</li>
+        <li><strong>后处理</strong>：NMS 去重，IoU 阈值影响漏检与误检的平衡。</li>
+      </ul>
+
+      <div class="formula">IoU = 交集面积 / 并集面积&nbsp;&nbsp;&nbsp;mIoU = (1/k) Σ IoU_i</div>
+
+      <h3>部署视角的四个数</h3>
+      <div class="grid2">
+        <div class="mini"><h4>参数量 Params</h4><p>决定模型体积与内存占用，单位 M。</p></div>
+        <div class="mini"><h4>计算量 FLOPs</h4><p>决定理论算力需求，单位 GFLOPs。</p></div>
+        <div class="mini"><h4>延迟 Latency</h4><p>端到端耗时，比 FLOPs 更真实，受内存带宽影响。</p></div>
+        <div class="mini"><h4>精度损失</h4><p>INT8 量化后要重新测 mAP，不能只看 FP32。</p></div>
+      </div>
+
+      <div class="callout"><b>经验：</b>FLOPs 低不等于跑得快。部署前一定要在目标板子上实测，NPU 的算子支持列表往往比模型结构更决定成败。</div>
+    </section>
+
+    <!-- ===== 05 大模型 ===== -->
+    <section class="card" id="llm">
+      <h2><span class="idx">05</span>大模型与提示工程</h2>
+      <p class="sub">大模型不是数据库，是一个「按上下文续写」的概率模型；用好它的关键是给它可核对的条件。</p>
+
+      <h3>Transformer 一句话</h3>
+      <p>自注意力让每个 token 直接看到序列里所有其他 token：<code>Attention(Q,K,V) = softmax(QKᵀ/√d)·V</code>。代价是复杂度随长度平方增长，于是有了长上下文的工程优化。</p>
+
+      <h3>三段式训练</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>阶段</th><th>做什么</th><th>得到什么</th></tr></thead>
+        <tbody>
+          <tr><td>预训练</td><td>海量文本上做下一个词预测</td><td>语言能力与世界知识</td></tr>
+          <tr><td>指令微调 SFT</td><td>用「指令-回答」对继续训练</td><td>会听话、会按格式输出</td></tr>
+          <tr><td>偏好对齐 RLHF / DPO</td><td>用人类偏好排序优化</td><td>更有用、更少有害输出</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>能力边界</h3>
+      <ul>
+        <li><strong>幻觉</strong>：会编造不存在的文献、数字、接口。凡是事实性结论，必须回到原始来源核对。</li>
+        <li><strong>知识截止</strong>：训练之后的事不知道，需要检索补充。</li>
+        <li><strong>上下文窗口</strong>：长文档会被截断或稀释，关键信息要放在显眼位置。</li>
+      </ul>
+
+      <h3>提示词的五段式</h3>
+      <ol>
+        <li><strong>角色</strong>：你是……（限定专业视角）</li>
+        <li><strong>任务</strong>：请完成……（动词开头，单一目标）</li>
+        <li><strong>输入</strong>：给定材料……（原文粘贴，不要转述）</li>
+        <li><strong>约束</strong>：字数、格式、不得编造、必须引用</li>
+        <li><strong>输出</strong>：用表格 / JSON / 分点，给出可检验的结构</li>
+      </ol>
+
+      <div class="callout ok"><b>技巧：</b>把「不许编造」换成可执行的约束——「每条结论后必须附来源链接，找不到就写『未找到』」，模型的行为会稳定得多。</div>
+
+      <h3>RAG：给模型接一个可核对的资料库</h3>
+      <p>切分 → 向量化 → 召回 → 重排 → 拼进上下文 → 生成。它解决两件事：知识时效，以及<strong>可溯源</strong>。评估 RAG 要分别看召回率与答案忠实度，不能只看得分。</p>
+
+      <h3>Agent：从回答问题到完成任务</h3>
+      <p>工具调用 + 规划 + 记忆。判断一个 Agent 是否可靠，看它<strong>失败时会不会停下来报告</strong>，而不是硬编一个结果。</p>
+    </section>
+
+    <!-- ===== 06 农业应用 ===== -->
+    <section class="card" id="agri">
+      <h2><span class="idx">06</span>农业智能应用：我的垄间导航课题</h2>
+      <p class="sub">把课程方法落到一台高地隙履带车上：RTK 给绝对位置，视觉给相对垄线。</p>
+
+      <h3>任务定义</h3>
+      <p>车辆在玉米垄间行走，需要实时回答两个问题：<strong>我离垄中心偏了多少（横向偏差 d）</strong>、<strong>我的车头歪了多少（偏航角 θ）</strong>。控制层再据此给出角速度 ω，封装成 NAV 报文下发给底盘。</p>
+
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>量</th><th>含义</th><th>单位</th><th>阶段验收线</th></tr></thead>
+        <tbody>
+          <tr><td><code>d</code></td><td>横向偏差</td><td>cm</td><td>≤ 3 cm</td></tr>
+          <tr><td><code>θ</code></td><td>偏航角</td><td>°</td><td>≤ 2°</td></tr>
+          <tr><td><code>ω</code></td><td>纠偏角速度</td><td>°/s</td><td>随 d、θ 线性映射</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>视觉链路</h3>
+      <ol>
+        <li><strong>采集</strong>：RGB + 深度双路，同步时间戳。</li>
+        <li><strong>标注</strong>：按「垄线 / 作物 / 地面 / 障碍」四类打标，注意遮挡与缺株样本要单独统计。</li>
+        <li><strong>分割或检测</strong>：得到垄线像素，再做直线或曲线拟合。</li>
+        <li><strong>几何解算</strong>：由拟合直线与画面中心的交点算 d，由斜率算 θ。</li>
+        <li><strong>下发</strong>：转成 NAV 报文，按固定频率推给底盘。</li>
+      </ol>
+
+      <h3>文献给出的量化边界</h3>
+      <p>做课题调研时，我把同类工作的指标整理成了一张对照表，用来判断自己的阶段目标是否合理：</p>
+      <ul>
+        <li>单目方案在 6–8 叶期可做到垄线准确率约 <strong>92%</strong>、单帧 <strong>51.6 ms</strong>，杂草与缺株下仍稳定。</li>
+        <li>相机与 LiDAR 特征级融合，能把航向角平均绝对误差压到 <strong>1.53°</strong>。</li>
+        <li>RGB-D 分割导航的平均行走偏差可到 <strong>1.33 cm</strong> 量级，末端换行成功率接近 100%。</li>
+      </ul>
+      <div class="callout warn"><b>结论：</b>单目胜在速度，厘米级的 d 与 1.5° 级的 θ 需要深度或点云补位。这也是我把深度图纳入链路的直接原因。</div>
+
+      <h3>边缘部署的约束</h3>
+      <ul>
+        <li>目标板：RV1126B，模型需转 RKNN 并做 INT8 量化。</li>
+        <li>单帧预算按 <strong>50 ms</strong> 设计，留给控制与通信的余量要单独算。</li>
+        <li>光照变化、逆光、封垄后纹理缺失，是最主要的三个失效场景。</li>
+      </ul>
+
+      <h3>失效模式与兜底</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>现象</th><th>原因</th><th>兜底策略</th></tr></thead>
+        <tbody>
+          <tr><td>垄线跳变</td><td>叶片遮挡、断垄</td><td>用上一帧预测做时序平滑</td></tr>
+          <tr><td>整体偏移</td><td>相机标定漂移</td><td>定期用 RTK 真值做在线校正</td></tr>
+          <tr><td>深度缺失</td><td>强光或纹理单一</td><td>降级为单目 + 降速</td></tr>
+          <tr><td>置信度持续低</td><td>进入非结构化区域</td><td>安全停车并上报</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ===== 07 文献检索 ===== -->
+    <section class="card" id="research">
+      <h2><span class="idx">07</span>文献检索与核验</h2>
+      <p class="sub">调研的目标不是「找到支持我的结论」，而是「找到能推翻我的证据」。</p>
+
+      <h3>检索式怎么写</h3>
+      <ul>
+        <li><strong>中英双通道</strong>：中文库与英文库各跑一遍，术语要对应（垄线 ↔ crop row / ridge line）。</li>
+        <li><strong>同义词并联</strong>：navigation line、guidance line、row detection 一起搜。</li>
+        <li><strong>限定条件</strong>：年份、期刊、是否同行评议。</li>
+      </ul>
+
+      <h3>来源分级</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>层级</th><th>类型</th><th>可信度</th></tr></thead>
+        <tbody>
+          <tr><td>一级</td><td>同行评议期刊论文、正式会议论文</td><td>可直接引用，仍需核对实验条件</td></tr>
+          <tr><td>二级</td><td>预印本（arXiv 等）</td><td>方法可参考，结论需谨慎</td></tr>
+          <tr><td>三级</td><td>综述、学位论文</td><td>用来找线索和追引用链</td></tr>
+          <tr><td>不可用</td><td>二手解读、盗版镜像、无出处的截图</td><td>不引用</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>四步核验法</h3>
+      <ol>
+        <li><strong>回到原文</strong>：摘要里的数字必须在正文实验表中找到对应行。</li>
+        <li><strong>看条件</strong>：做了几个品种、什么生育期、什么光照、测试集多大。</li>
+        <li><strong>看口径</strong>：同样是「准确率」，有的指像素准确率，有的指垄线检测正确率，不能直接比。</li>
+        <li><strong>留痕</strong>：把 DOI、页码、指标、实验条件记进笔记，写报告时可直接回溯。</li>
+      </ol>
+
+      <div class="callout warn"><b>反模式：</b>只读摘要就引用数字；把别人的综述当原始实验；用无法溯源的链接凑参考文献。这三条在答辩时最容易被追问。</div>
+
+      <h3>Deep Research 的正确用法</h3>
+      <p>让模型负责「广度」——列出候选文献、抽取指标、做对照表；自己负责「深度」——打开原文核对关键数字。凡是模型给出的具体数值，一律视为待核验。</p>
+    </section>
+
+    <!-- ===== 08 术语 ===== -->
+    <section class="card" id="glossary">
+      <h2><span class="idx">08</span>术语速查</h2>
+      <p class="sub">面试和答辩最常被问到的 16 个词。</p>
+
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>术语</th><th>一句话解释</th></tr></thead>
+        <tbody>
+          <tr><td>过拟合</td><td>训练集表现好、新数据表现差，模型记住了噪声</td></tr>
+          <tr><td>正则化</td><td>给损失加惩罚项，抑制参数过大</td></tr>
+          <tr><td>感受野</td><td>输出上一个像素对应输入图的区域大小</td></tr>
+          <tr><td>BatchNorm</td><td>按 batch 统计量归一化，稳定训练</td></tr>
+          <tr><td>残差连接</td><td>输出 = 输入 + 变换，缓解深层网络退化</td></tr>
+          <tr><td>IoU</td><td>预测框与真值框的交并比</td></tr>
+          <tr><td>mAP</td><td>各类别 AP 的平均，检测任务主指标</td></tr>
+          <tr><td>mIoU</td><td>各类别 IoU 的平均，分割任务主指标</td></tr>
+          <tr><td>NMS</td><td>非极大值抑制，去掉重复框</td></tr>
+          <tr><td>迁移学习</td><td>借预训练权重，小数据也能训</td></tr>
+          <tr><td>自注意力</td><td>序列内每个位置对其他位置的加权聚合</td></tr>
+          <tr><td>幻觉</td><td>模型生成看似合理但事实错误的内容</td></tr>
+          <tr><td>RAG</td><td>检索增强生成，先查资料再回答</td></tr>
+          <tr><td>量化</td><td>把 FP32 权重压成 INT8，换速度与体积</td></tr>
+          <tr><td>数据泄漏</td><td>测试信息混进训练，指标虚高</td></tr>
+          <tr><td>端到端</td><td>从原始输入直接到最终输出，中间不手工拆解</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ===== 09 清单 ===== -->
+    <section class="card" id="checklist">
+      <h2><span class="idx">09</span>学习自查清单</h2>
+      <p class="sub">每完成一章勾一次，勾选状态会存在本地浏览器里。</p>
+
+      <ul class="check" id="checkList">
+        <li><input type="checkbox" id="c1"><span>能说清 AI、机器学习、深度学习三者的包含关系</span></li>
+        <li><input type="checkbox" id="c2"><span>能解释为什么不能拿测试集调参</span></li>
+        <li><input type="checkbox" id="c3"><span>能手算一次卷积输出尺寸</span></li>
+        <li><input type="checkbox" id="c4"><span>能说明残差连接解决的是什么问题</span></li>
+        <li><input type="checkbox" id="c5"><span>能区分精确率与召回率，并说出何时更看重哪一个</span></li>
+        <li><input type="checkbox" id="c6"><span>能解释 mAP 与 mIoU 的计算口径差异</span></li>
+        <li><input type="checkbox" id="c7"><span>能写出一个包含角色、任务、约束、输出格式的提示词</span></li>
+        <li><input type="checkbox" id="c8"><span>能说明 RAG 解决了大模型的哪两个问题</span></li>
+        <li><input type="checkbox" id="c9"><span>能画出垄间导航从采集到报文下发的完整链路</span></li>
+        <li><input type="checkbox" id="c10"><span>能列出至少三种视觉导航的失效场景与兜底方案</span></li>
+        <li><input type="checkbox" id="c11"><span>能对一篇论文的指标做条件核对，而不是直接引用摘要</span></li>
+        <li><input type="checkbox" id="c12"><span>能为自己的课题写出可量化的阶段验收标准</span></li>
+      </ul>
+      <div class="callout ok"><b>完成度：</b><span id="doneCount">0 / 12</span>　—— 没勾上的就是下一轮复习的重点。</div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="line"></div>
+  <p>《人工智能应用》课程学习笔记 · 樊智勇 · 华中农业大学 · 2026 秋<br>
+  本页为单文件静态站点，无外部依赖；引用数据均来自公开同行评议文献，具体出处见课程作业 <code>week-01-deep-research</code>。</p>
+</footer>
+
+<script>
+(function(){
+  // 主题
+  var root = document.documentElement;
+  var saved = localStorage.getItem('ai-notes-theme');
+  if(saved){ root.setAttribute('data-theme', saved); }
+  else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){ root.setAttribute('data-theme','dark'); }
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('ai-notes-theme', next);
+  });
+
+  // 阅读进度
+  var bar = document.getElementById('progress');
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? (window.scrollY / h * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // 目录高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function spy(){
+    var pos = window.scrollY + 120, idx = 0;
+    for(var i=0;i<sections.length;i++){
+      if(sections[i] && sections[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, {passive:true});
+  spy();
+
+  // 移动端目录
+  var sidebar = document.getElementById('sidebar');
+  document.getElementById('navToggle').addEventListener('click', function(){
+    sidebar.classList.toggle('open');
+  });
+  links.forEach(function(a){ a.addEventListener('click', function(){ sidebar.classList.remove('open'); }); });
+
+  // 搜索
+  var search = document.getElementById('search');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('section.card'));
+  var originals = cards.map(function(c){ return c.innerHTML; });
+  function clearMarks(card, i){ if(card.dataset.marked){ card.innerHTML = originals[i]; delete card.dataset.marked; } }
+  function runSearch(q){
+    q = q.trim();
+    cards.forEach(function(card, i){
+      clearMarks(card, i);
+      if(!q){ card.classList.remove('hidden'); return; }
+      var text = card.textContent;
+      var hit = text.toLowerCase().indexOf(q.toLowerCase()) !== -1;
+      card.classList.toggle('hidden', !hit);
+      if(hit){
+        var safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        card.innerHTML = originals[i].replace(new RegExp('(' + safe + ')', 'gi'), '<mark>$1</mark>');
+        card.dataset.marked = '1';
+      }
+    });
+  }
+  var timer;
+  search.addEventListener('input', function(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ runSearch(search.value); }, 120);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === '/' && document.activeElement !== search){ e.preventDefault(); search.focus(); }
+    if(e.key === 'Escape'){ search.value=''; runSearch(''); search.blur(); }
+  });
+
+  // 自查清单持久化
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#checkList input'));
+  var key = 'ai-notes-checklist';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e){ state = {}; }
+  function refresh(){
+    var n = boxes.filter(function(b){ return b.checked; }).length;
+    document.getElementById('doneCount').textContent = n + ' / ' + boxes.length;
+    boxes.forEach(function(b){ b.parentElement.classList.toggle('done', b.checked); });
+  }
+  boxes.forEach(function(b){
+    b.checked = !!state[b.id];
+    b.addEventListener('change', function(){
+      state[b.id] = b.checked;
+      localStorage.setItem(key, JSON.stringify(state));
+      refresh();
+    });
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
